@@ -173,8 +173,8 @@
 
 ### 目前進行中：讀懂 `agent/` 的課程
 
-> **▶ 下次從這裡開始：第 6 課「MCP 用戶端」，還沒開始上課。**
-> 已向使用者介紹過第 6 課的概要（`mcp_client.py` 全檔 + `config.py:39-66` 的 `MCP_SERVERS`；五個主題：兩種連線方式、連線三步驟、`to_openai()`、三道安全設定、`call()` 的回傳），使用者還沒說「開始」。下次先問要不要開始，再從核心問題講起。
+> **▶ 下次從這裡開始：第 6 課上半，確認題（async 地基 + part 1 + part 2）已出，等使用者作答。**
+> 第 6 課拆成小段：地基 async ✅講完 → part 1「Agent 從哪裡連 MCP」✅講完 → part 2「`connect_mcp` 逐台連線」✅講完 → 出題（進行中）→ part 3「`_connect` 一台怎麼連」（**還沒正式教**，使用者說先不看，通過題目後再一小段一小段講）→ 下半：`list_tools`、`allowed_tools`、`to_openai()`、`call()`。
 
 步驟 2 的程式是 AI 寫的，現在要一課一課讀懂它，再進步驟 3。
 
@@ -279,6 +279,23 @@
 - 誤解修正：`t in title` 是看兩個字有沒有**連在一起出現**，「消訂」也在「取消訂閱」裡（P3-1 是 11 分，不是 8 分）。
 
 **`tools/` 區塊總表**：`__init__.py`（第 3 課）、`transfer.py`（第 3、4 課）、`load_skill.py`（第 5 課）、`search_policy.py`（第 3、5 課）全部教過。補講了 `TOP_K`、`SECTION_ID`（`P\d+-\d+` + `IGNORECASE`）、`Section`、第 60 行沒編號就用標題當 ID、第 70 行英數字整個詞轉小寫。
+
+#### 第 6 課：MCP 用戶端（進行中）
+
+**地基：`async` / `await` / `asyncio`**
+- `async def`：函式中途要等待；`await`：等結果回來才往下一行；忘了 `await` 只拿到沒執行的待辦單（coroutine）。`await` 只能寫在 `async def` 裡，所以從 `respond` 一路到 `mcp.call` 都是 async。
+- `asyncio.run()` 叫出調度員，入口在 `main.py:93`。Jupyter 已經有調度員，要直接 `await main()`，否則 `RuntimeError: asyncio.run() cannot be called from a running event loop`。
+- **有效的比喻**：洗衣機（按下去就走開 = `await`；站著盯 = `time.sleep`）。報時、廚師的比喻使用者看不懂，不要再用。
+- **誤解修正**：以為棒子是 A 直接交給 B、A 等待時還拿著棒子。正確：`await` 時把棒子**交回調度員**，等待中的人手上沒有棒子，誰時間到調度員就給誰。
+- 只有一件工作時 `await` 和一般等待一樣（使用者自己看出來的）；要有兩件以上的工作交給調度員才會同時跑：`gather`、`create_task`、或套件幫你開（MCP stdio 在背景開「聽 stdout」「寫 stdin」兩件工作）。
+- 本課要求的層次：看到 `await` 就知道「這裡在等外面的東西」。
+
+**part 1：Agent 從哪裡連 MCP**（`main.py:44-46`，只教了這 3 行）
+- 先 `async with connect_mcp(...) as mcp` 連好，再 `create_agent(mcp)`；離開 with 區塊自動關閉所有連線。
+- `mcp` 用在 `core.py:57`（工具清單）和 `core.py:138`（呼叫工具）。
+
+**part 2：`connect_mcp`**（`mcp_client.py:85-95`）
+- 對 `MCP_SERVERS` 每一台呼叫 `_connect`；`AsyncExitStack` 是「待關閉清單」；`yield` 把連好的交出去，等對話結束才往下關閉。
 
 #### Python 小知識（上課中問到的）
 
