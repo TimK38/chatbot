@@ -173,7 +173,7 @@
 
 ### 目前進行中：讀懂 `agent/` 的課程
 
-> **▶ 下次從這裡開始：第 6 課上半，確認題（async 地基 + part 1 + part 2）已出，等使用者作答。**
+> **▶ 下次從這裡開始：第 6 課 part 3「`_connect` 一台怎麼連」，還沒開始。async、part 1、part 2 的確認題已通過（2026-12-10）。**
 > 第 6 課拆成小段：地基 async ✅講完 → part 1「Agent 從哪裡連 MCP」✅講完 → part 2「`connect_mcp` 逐台連線」✅講完 → 出題（進行中）→ part 3「`_connect` 一台怎麼連」（**還沒正式教**，使用者說先不看，通過題目後再一小段一小段講）→ 下半：`list_tools`、`allowed_tools`、`to_openai()`、`call()`。
 
 步驟 2 的程式是 AI 寫的，現在要一課一課讀懂它，再進步驟 3。
@@ -289,6 +289,7 @@
 - **誤解修正**：以為棒子是 A 直接交給 B、A 等待時還拿著棒子。正確：`await` 時把棒子**交回調度員**，等待中的人手上沒有棒子，誰時間到調度員就給誰。
 - 只有一件工作時 `await` 和一般等待一樣（使用者自己看出來的）；要有兩件以上的工作交給調度員才會同時跑：`gather`、`create_task`、或套件幫你開（MCP stdio 在背景開「聽 stdout」「寫 stdin」兩件工作）。
 - 本課要求的層次：看到 `await` 就知道「這裡在等外面的東西」。
+- 確認題誤解修正：①以為 `time.sleep` 那件不影響別人（其實連別人「開始」都擋住）；②以為被擋住的時間要「加上」自己的等待（其實 `await asyncio.sleep(1)` 是鬧鐘設在第 1 秒，棒子一空出來就馬上執行）。補考兩題都通過。
 
 **part 1：Agent 從哪裡連 MCP**（`main.py:44-46`，只教了這 3 行）
 - 先 `async with connect_mcp(...) as mcp` 連好，再 `create_agent(mcp)`；離開 with 區塊自動關閉所有連線。
@@ -296,6 +297,8 @@
 
 **part 2：`connect_mcp`**（`mcp_client.py:85-95`）
 - 對 `MCP_SERVERS` 每一台呼叫 `_connect`；`AsyncExitStack` 是「待關閉清單」；`yield` 把連好的交出去，等對話結束才往下關閉。
+- 使用者問「外層已經 with 了，為什麼裡面還要 with」：`with` 自己不知道要關什麼，外層是**開關**（決定何時關），內層 `AsyncExitStack` 是**電線**（記住要關哪些、真的去關）。`@asynccontextmanager`：`yield` 之前 = 進門、之後 = 出門。
+- 第 3 題用詞修正：Agent 不是「搜尋」工具，是 `core.py:57` 建立時把 `mcp.tools` 抄進工具清單一次，之後固定不變。
 
 #### Python 小知識（上課中問到的）
 
