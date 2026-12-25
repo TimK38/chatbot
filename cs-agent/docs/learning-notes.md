@@ -175,7 +175,8 @@
 ### 目前進行中：讀懂 `agent/` 的課程
 
 > **▶ 下次從這裡開始：第 6 課 part 3a（`mcp_client.py:46-55`：判斷連線方式、環境變數白名單、啟動說明書）已講完，還沒出確認題。async、part 1、part 2 的確認題已通過（2026-12-10）。**
-> 2026-12-25 使用者隔了一段時間回來，先做全課程複習（一次一課、不要一次產太多），複習完再回 3a 確認題。
+> 2026-12-25 使用者隔了一段時間回來，先做全課程複習（一次一課、不要一次產太多），複習完再回 3a 確認題。複習進度：第 0、1、2 課已複習完，**下次從第 3 課繼續複習**。
+> 使用者要求先看直觀的圖再複習，做了互動式流程圖（啟動 / 查規則+查資料庫 / 查 Microsoft 文件三個情境，逐步動畫 + messages 列表）：https://claude.ai/artifact/XtMKQy9XHqhSLEcnSZv17Y
 > part 3a 已講內容：環境變數 = 程式隨身帶的設定（`config.py:16` `load_dotenv` 把 `.env` 倒進 `os.environ`）；子程式預設會繼承整包；實測 Agent 107 個變數、`get_default_environment()` 只有 12 個且沒有 key；`STARRIVER_DB` 沒設定就不複製，`server.py:35` 用預設路徑；第 55 行只是說明書，還沒啟動。
 > 第 6 課拆成小段：地基 async ✅講完 → part 1「Agent 從哪裡連 MCP」✅講完 → part 2「`connect_mcp` 逐台連線」✅講完 → 確認題 ✅通過 → part 3a「`_connect` 準備」（46-55）✅講完、題目未出 → part 3b「啟動、握手、記住連線」（57-60）→ 下半：`list_tools`、`allowed_tools`、`to_openai()`、`call()`。
 
